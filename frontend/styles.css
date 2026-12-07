@@ -1,0 +1,172 @@
+/* 1. SISTEMA DE TOKENS FORZADO (Paleta cruda) */
+:root {
+    --bg-dirt: #EFECE6;
+    --ink-black: #0A0A0A;
+    --pure-white: #FFFFFF;
+    --acid-green: #CCFF00;
+    --safety-orange: #FF5500;
+    --electric-magenta: #FF00FF;
+
+    --border-hard: 3px solid var(--ink-black);
+    --shadow-solid-magenta: 8px 8px 0 0 var(--electric-magenta);
+    --shadow-solid-black: 8px 8px 0 0 var(--ink-black);
+    --shadow-solid-orange: 6px 6px 0 0 var(--safety-orange);
+}
+
+/* 2. TEXTURA Y RESETEO BINARIO */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: var(--bg-dirt);
+    background-image: radial-gradient(var(--ink-black) 1.5px, transparent 1.5px);
+    background-size: 25px 25px;
+    color: var(--ink-black);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    body {
+        grid-template-columns: 35% 65%;
+        align-items: start;
+    }
+}
+
+/* 3. DIRECCIÓN TIPOGRÁFICA Y BLOQUES NEOBRUTALISTAS */
+.panel {
+    background-color: var(--pure-white);
+    border: var(--border-hard);
+    box-shadow: var(--shadow-solid-black);
+    padding: 2rem;
+    border-radius: 0;
+}
+
+.header-panel {
+    background-color: var(--acid-green);
+    box-shadow: var(--shadow-solid-magenta);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.display-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    font-weight: 800;
+    word-break: break-word;
+}
+
+.meta-data {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    border-top: var(--border-hard);
+    border-bottom: var(--border-hard);
+    padding: 1rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+}
+
+/* 4. MICRO-ARQUITECTURA DE BADGES */
+.badge {
+    border-radius: 9999px;
+    border: var(--border-hard);
+    padding: 0.2rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-block;
+    text-transform: uppercase;
+    background-color: var(--pure-white);
+}
+
+.badge-status { background-color: var(--ink-black); color: var(--acid-green); }
+.badge-admin { background-color: var(--electric-magenta); color: var(--pure-white); }
+.badge-estandar { background-color: var(--pure-white); color: var(--ink-black); }
+
+/* 5. TABLA MAXIMALISTA */
+.data-panel {
+    background-color: var(--pure-white);
+    padding: 0;
+    box-shadow: var(--shadow-solid-orange);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: var(--border-hard);
+    padding: 1rem;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+th {
+    background-color: var(--ink-black);
+    color: var(--bg-dirt);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+}
+
+tr { transition: background-color 0s; }
+tr:hover { background-color: var(--acid-green); }
+
+.bold-cell { font-weight: bold; }
+.loading-cell { text-align: center; background: var(--acid-green); font-weight: bold; }
+.error-cell { background: var(--safety-orange); color: var(--ink-black); font-weight: bold; }
+
+/* 6. BOTONES CRUDOS */
+.btn {
+    font-family: 'Space Mono', monospace;
+    background-color: var(--acid-green);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 4px 4px 0 0 var(--ink-black);
+    transition: all 0s;
+    border-radius: 0;
+}
+
+.btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--ink-black);
+}
+
+.btn-delete { background-color: var(--safety-orange); }
+
+.toolbar {
+    padding: 1.5rem;
+    border-bottom: var(--border-hard);
+    background-color: var(--pure-white);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toolbar h2 {
+    font-size: 1.2rem;
+    text-transform: uppercase;
+}
+
+/* 7. RUIDO VISUAL */
+.raw-text {
+    font-size: 0.7rem;
+    line-height: 1.2;
+    word-break: break-all;
+    opacity: 0.9;
+    margin-top: 1rem;
+}

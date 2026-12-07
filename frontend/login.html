@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SYS_CTRL // AUTH</title>
+
+    <!-- Mismas fuentes y hoja de estilos principal -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        /* Ajustes específicos para centrar el login manteniendo la tensión visual */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Sobrescribimos el grid de index.html solo para el login */
+            grid-template-columns: 1fr !important;
+        }
+        .login-box { width: 100%; max-width: 500px; }
+        .input-raw {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: var(--border-hard);
+            background: var(--bg-dirt);
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-raw:focus { background: var(--acid-green); }
+        .btn-submit {
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 1rem;
+            background: var(--electric-magenta);
+            color: var(--pure-white);
+        }
+        .btn-submit:hover { background: var(--ink-black); color: var(--acid-green); }
+        #mensaje-error { color: var(--safety-orange); font-weight: bold; margin-top: 1rem; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <main class="panel login-box">
+        <div class="meta-data" style="margin-bottom: 2rem;">
+            <span>AUTH_GATEWAY</span>
+            <span class="badge badge-status" style="background: var(--safety-orange); color: var(--ink-black);">LOCKED</span>
+        </div>
+
+        <h1 class="display-title" style="font-size: 4rem; margin-bottom: 2rem;">System<br>Access.</h1>
+
+        <form id="login-form">
+            <label for="correo"><strong>IDENTIFIER (EMAIL):</strong></label>
+            <input type="email" id="correo" class="input-raw" required placeholder="admin@empresa.com">
+
+            <label for="password"><strong>PASSCODE:</strong></label>
+            <input type="password" id="password" class="input-raw" required placeholder="••••••••">
+
+            <button type="submit" class="btn btn-submit">[ INITIATE_LOGIN ]</button>
+        </form>
+
+        <div id="mensaje-error"></div>
+    </main>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const correo = document.getElementById('correo').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('mensaje-error');
+
+            const formData = new FormData();
+            formData.append("correo", correo);
+            formData.append("password", password);
+
+            try {
+                let respuesta = await fetch('http://127.0.0.1:8002/login', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                let datos = await respuesta.json();
+
+                if (datos.error) {
+                    errorDiv.innerText = `[!] ACCESS_DENIED: ${datos.error}`;
+                } else {
+                    errorDiv.style.color = "var(--acid-green)";
+                    errorDiv.innerText = `[+] ACCESS_GRANTED. Welcome ${datos.rol}. Redirecting...`;
+
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 1000);
+                }
+            } catch (error) {
+                errorDiv.innerText = "[!] CRITICAL_ERR: Cannot connect to Uvicorn server.";
+            }
+        });
+    </script>
+</body>
+</html>

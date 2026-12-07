@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYS_CTRL // USER_GRID</title>
+
+    <!-- Fuentes Google Fonts: Contraste Editorial / Industrial -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+    <!-- Conexión a tu archivo CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ZONA EDITORIAL / SIDEBAR -->
+    <aside class="panel header-panel">
+        <div class="meta-data">
+            <span>SYS_CTRL_01</span>
+            <span class="badge badge-status">STATUS: LIVE</span>
+        </div>
+        <h1 class="display-title">User<br>Data<br>Grid.</h1>
+        <p class="raw-text">
+            /// SECURE_CONNECTION_ESTABLISHED <br>
+            /// NO_SOFT_EDGES_ALLOWED <br>
+            /// ENDPOINT: [127.0.0.1:8002] <br>
+            01001110 01100101 01101111 01100010 01110010 01110101 01110100 01100001 01101100
+        </p>
+    </aside>
+
+    <!-- ZONA DE DATOS (TABLA Y CONTROLES) -->
+    <main class="panel data-panel">
+        <div class="toolbar">
+            <h2>// Active_Entities</h2>
+            <button class="btn" onclick="cargarUsuarios()">[ Refresh_Index ]</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Identifier (Email)</th>
+                    <th>Nominal_ID</th>
+                    <th>Clearance</th>
+                    <th>Last_Ping</th>
+                    <th>Terminate</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo-tabla">
+                <!-- La data se inyecta por JS desde FastAPI -->
+            </tbody>
+        </table>
+    </main>
+
+    <!-- LÓGICA DE CONEXIÓN AL BACKEND -->
+    <script>
+        const API_URL = 'http://127.0.0.1:8002';
+
+        async function cargarUsuarios() {
+            const tbody = document.getElementById('cuerpo-tabla');
+            tbody.innerHTML = `<tr><td colspan="5" class="loading-cell">FETCHING_DATA...</td></tr>`;
+
+            try {
+                let respuesta = await fetch(`${API_URL}/usuarios`);
+                let usuarios = await respuesta.json();
+
+                tbody.innerHTML = "";
+
+                usuarios.forEach(user => {
+                    let badgeClass = user.rol === 'admin' ? 'badge-admin' : 'badge-estandar';
+                    let acceso = user.ultimo_acceso ? user.ultimo_acceso : 'NULL';
+
+                    let fila = `<tr>
+                        <td class="bold-cell">${user.correo}</td>
+                        <td>${user.nombre}</td>
+                        <td><span class="badge ${badgeClass}">${user.rol}</span></td>
+                        <td>${acceso}</td>
+                        <td>
+                            <button class="btn btn-delete" onclick="eliminarUsuario('${user.correo}')">KILL</button>
+                        </td>
+                    </tr>`;
+                    tbody.innerHTML += fila;
+                });
+            } catch (error) {
+                console.error("Error de conexión:", error);
+                tbody.innerHTML = `<tr><td colspan="5" class="error-cell">[!] ERR_CONNECTION_REFUSED. Uvicorn server is dead.</td></tr>`;
+            }
+        }
+
+        async function eliminarUsuario(correo) {
+            if(!confirm(`[WARNING] EJECUTANDO SECUENCIA DE BORRADO:\n${correo}\n\n¿Proceder?`)) return;
+
+            try {
+                let respuesta = await fetch(`${API_URL}/usuarios/${correo}`, { method: 'DELETE' });
+                let resultado = await respuesta.json();
+
+                if(respuesta.ok) {
+                    await cargarUsuarios();
+                } else {
+                    alert("ERROR: " + resultado.error);
+                }
+            } catch (error) {
+                alert("Fallo crítico en el bloque DELETE.");
+            }
+        }
+
+        cargarUsuarios();
+    </script>
+</body>
+</html>
